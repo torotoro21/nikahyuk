@@ -2,6 +2,11 @@ import crypto from "crypto";
 import fs from "fs/promises";
 import path from "path";
 import { hashPassword, verifyPassword } from "./auth";
+import {
+  isSupabaseConfigured,
+  supabaseReadState,
+  supabaseWriteState,
+} from "./supabase";
 import type {
   ActivityAction,
   ActivityLogEntry,
@@ -666,6 +671,10 @@ async function ensureSeededFile(): Promise<string> {
 }
 
 async function writeDbUnsafe(data: WeddingDatabase): Promise<void> {
+  if (isSupabaseConfigured()) {
+    await supabaseWriteState(data);
+    return;
+  }
   const filePath = await ensureSeededFile();
   const serialized = JSON.stringify(data, null, 2);
   const tmpPath = `${filePath}.tmp`;
@@ -678,6 +687,20 @@ async function writeDbUnsafe(data: WeddingDatabase): Promise<void> {
 }
 
 async function readDbUnsafe(): Promise<WeddingDatabase> {
+  if (isSupabaseConfigured()) {
+    const remote = await supabaseReadState<Partial<WeddingDatabase>>();
+    if (!remote) {
+      const fresh = structuredClone(DEFAULT_SEED_DATA);
+      await supabaseWriteState(fresh);
+      return fresh;
+    }
+    const { normalized, migrated } = normalizeDatabase(remote);
+    if (migrated) {
+      await supabaseWriteState(normalized);
+    }
+    return normalized;
+  }
+
   const filePath = await ensureSeededFile();
   const raw = await fs.readFile(filePath, "utf-8");
   try {

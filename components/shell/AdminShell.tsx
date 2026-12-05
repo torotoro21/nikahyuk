@@ -369,10 +369,16 @@ export function AdminShell({
         </header>
 
         {/* Independent Vertical Scroll Area */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 pt-6 pb-32 md:pb-12">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 pt-6 pb-36 md:pb-12">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
       </div>
+
+      {/* Subtle bottom fade behind the mobile floating dock */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none md:hidden fixed bottom-0 inset-x-0 h-24 bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-transparent z-30"
+      />
 
       {/* Mobile Floating Frosted-Glass Bottom Dock (< 768px) */}
       <nav

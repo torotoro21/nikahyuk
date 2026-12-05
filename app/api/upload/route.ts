@@ -4,6 +4,10 @@ import path from "path";
 import { NextResponse } from "next/server";
 import { getSessionFromCookies } from "@/lib/auth";
 import {
+  isSupabaseConfigured,
+  supabaseUploadFile,
+} from "@/lib/supabase";
+import {
   addPreweddingPhotos,
   getDatabase,
   updateGifts,
@@ -84,8 +88,11 @@ export async function POST(request: Request) {
       );
     }
 
-    const uploadDir = getUploadDir();
-    await fs.mkdir(uploadDir, { recursive: true });
+    const useSupabase = isSupabaseConfigured();
+    const uploadDir = useSupabase ? "" : getUploadDir();
+    if (!useSupabase) {
+      await fs.mkdir(uploadDir, { recursive: true });
+    }
 
     const savedUrls: string[] = [];
     for (let i = 0; i < files.length; i++) {
@@ -109,8 +116,17 @@ export async function POST(request: Request) {
         .randomBytes(2)
         .toString("hex")}${safeExt}`;
       const bytes = Buffer.from(await file.arrayBuffer());
-      await fs.writeFile(path.join(uploadDir, filename), bytes);
-      savedUrls.push(`/uploads/${filename}`);
+      if (useSupabase) {
+        const publicUrl = await supabaseUploadFile(
+          filename,
+          bytes,
+          file.type || MIME_BY_EXT[safeExt] || "image/png"
+        );
+        savedUrls.push(publicUrl);
+      } else {
+        await fs.writeFile(path.join(uploadDir, filename), bytes);
+        savedUrls.push(`/uploads/${filename}`);
+      }
     }
 
     if (kind === "prewedding") {

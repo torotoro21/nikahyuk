@@ -331,27 +331,42 @@ export function LoginView() {
 
           {/* Pre-seeded Couple Demo Quick-Fill (NO Superadmin prefill) */}
           <div className="mt-6 pt-5 border-t border-black/5 dark:border-white/10">
-            <div className="flex items-center gap-1.5 text-xs font-medium ink-secondary mb-2.5">
-              <Sparkles
-                className="w-3.5 h-3.5 text-[#B5945B]"
-                strokeWidth={1.5}
-              />
-              <span>{t.auth.demoAccountsTitle}</span>
+            <div className="flex items-center justify-between gap-2 mb-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-medium ink-secondary">
+                <Sparkles
+                  className="w-3.5 h-3.5 text-[#B5945B]"
+                  strokeWidth={1.5}
+                />
+                <span>{t.auth.demoAccountsTitle}</span>
+              </div>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold pill-champagne">
+                1-Tap Fill
+              </span>
             </div>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={() => fillDemo("raka")}
-                className="min-h-[40px] px-3 rounded-xl glass-inset text-xs font-medium ink-primary hover:opacity-90 cursor-pointer truncate"
+                className="min-h-[48px] px-3 py-2 rounded-xl glass-inset text-left hover:opacity-90 cursor-pointer transition-opacity"
               >
-                {t.auth.useRaka}
+                <p className="text-xs font-semibold ink-primary truncate">
+                  {t.auth.useRaka}
+                </p>
+                <p className="text-[10px] ink-secondary truncate font-mono mt-0.5">
+                  raka@nikahyuk.id
+                </p>
               </button>
               <button
                 type="button"
                 onClick={() => fillDemo("dina")}
-                className="min-h-[40px] px-3 rounded-xl glass-inset text-xs font-medium ink-primary hover:opacity-90 cursor-pointer truncate"
+                className="min-h-[48px] px-3 py-2 rounded-xl glass-inset text-left hover:opacity-90 cursor-pointer transition-opacity"
               >
-                {t.auth.useDina}
+                <p className="text-xs font-semibold ink-primary truncate">
+                  {t.auth.useDina}
+                </p>
+                <p className="text-[10px] ink-secondary truncate font-mono mt-0.5">
+                  dina@nikahyuk.id
+                </p>
               </button>
             </div>
           </div>
