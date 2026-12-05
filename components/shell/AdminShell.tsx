@@ -69,11 +69,12 @@ export function AdminShell({
   savingState?: "idle" | "saving" | "saved";
   children: React.ReactNode;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -94,6 +95,11 @@ export function AdminShell({
       }
       return next;
     });
+  };
+
+  const requestLogout = () => {
+    setMobileMoreOpen(false);
+    setLogoutConfirmOpen(true);
   };
 
   const handleLogout = async () => {
@@ -289,7 +295,7 @@ export function AdminShell({
               type="button"
               whileTap={{ scale: 0.94 }}
               disabled={loggingOut}
-              onClick={handleLogout}
+              onClick={requestLogout}
               title={t.logout}
               aria-label={t.logout}
               className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-xl ink-secondary hover:text-[#C92A2A] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0"
@@ -398,7 +404,7 @@ export function AdminShell({
             <button
               type="button"
               disabled={loggingOut}
-              onClick={handleLogout}
+              onClick={requestLogout}
               className="min-h-[50px] px-3 rounded-2xl pill-unpaid text-xs font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.5} />
@@ -434,7 +440,7 @@ export function AdminShell({
             <button
               type="button"
               disabled={loggingOut}
-              onClick={handleLogout}
+              onClick={requestLogout}
               className="min-h-[50px] px-2 rounded-2xl pill-unpaid text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <LogOut className="w-4 h-4" strokeWidth={1.5} />
@@ -555,7 +561,7 @@ export function AdminShell({
           <button
             type="button"
             disabled={loggingOut}
-            onClick={handleLogout}
+            onClick={requestLogout}
             className="w-full min-h-[48px] px-4 py-3 rounded-2xl pill-unpaid font-medium text-sm flex items-center justify-between cursor-pointer"
           >
             <span>
@@ -563,6 +569,42 @@ export function AdminShell({
             </span>
             <LogOut className="w-4 h-4" strokeWidth={1.5} />
           </button>
+        </div>
+      </GlassModal>
+
+      {/* Logout Confirmation Modal */}
+      <GlassModal
+        open={logoutConfirmOpen}
+        onClose={() => {
+          if (!loggingOut) setLogoutConfirmOpen(false);
+        }}
+        title={locale === "id" ? "Konfirmasi Keluar" : "Confirm Sign Out"}
+      >
+        <div className="space-y-4">
+          <p className="text-sm ink-secondary leading-relaxed">
+            {locale === "id"
+              ? "Apakah Anda yakin ingin keluar dari sesi saat ini?"
+              : "Are you sure you want to sign out of your current session?"}
+          </p>
+          <div className="flex items-center justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={() => setLogoutConfirmOpen(false)}
+              className="min-h-[44px] px-4 rounded-2xl glass-inset text-sm font-medium ink-primary cursor-pointer disabled:opacity-60"
+            >
+              {locale === "id" ? "Batal" : "Cancel"}
+            </button>
+            <button
+              type="button"
+              disabled={loggingOut}
+              onClick={handleLogout}
+              className="min-h-[44px] px-5 rounded-2xl pill-unpaid text-sm font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-60"
+            >
+              <LogOut className="w-4 h-4" strokeWidth={1.5} />
+              <span>{t.logout}</span>
+            </button>
+          </div>
         </div>
       </GlassModal>
     </div>
