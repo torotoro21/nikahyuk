@@ -43,10 +43,11 @@ export function formatCheckInTime(iso: string | null, locale: Locale): string {
 }
 
 export function getAppBaseUrl(): string {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
   if (typeof window !== "undefined" && window.location?.origin) {
-    return window.location.origin;
+    return `${window.location.origin}${basePath}`;
   }
-  return process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+  return `${process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"}${basePath}`;
 }
 
 export function buildGuestInvitationUrl(
@@ -58,7 +59,7 @@ export function buildGuestInvitationUrl(
   const params = new URLSearchParams();
   params.set("to", guestName);
   params.set("id", guestId);
-  return `${base}/undangan?${params.toString()}`;
+  return `${base}/undangan/?${params.toString()}`;
 }
 
 export function createId(prefix: string): string {

@@ -16,6 +16,12 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import {
+  staticJoin,
+  staticLogin,
+  staticRegister,
+  staticUsherLogin,
+} from "@/lib/staticStore";
+import {
   ColorModeToggle,
   IOS_SPRING,
   LanguageToggle,
@@ -64,42 +70,25 @@ export function LoginView() {
     setBusy(true);
 
     try {
-      const endpoint =
+      const result =
         mode === "login"
-          ? "/api/auth/login"
+          ? staticLogin(email, password)
           : mode === "register"
-          ? "/api/auth/register"
+          ? staticRegister({ name, email, password })
           : mode === "join"
-          ? "/api/auth/join"
-          : "/api/auth/usher";
+          ? staticJoin({ name, email, password, coupleCode })
+          : staticUsherLogin(coupleCode);
 
-      const payload =
-        mode === "login"
-          ? { email, password }
-          : mode === "register"
-          ? { name, email, password }
-          : mode === "join"
-          ? { name, email, password, coupleCode }
-          : { coupleCode };
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(translateError(data?.error));
+      if (result.error || !result.user) {
+        setErrorMsg(translateError(result.error));
         return;
       }
 
-      if (data?.user?.role === "SUPERADMIN") {
+      if (result.user.role === "SUPERADMIN") {
         router.push("/users");
       } else {
         router.push("/");
       }
-      router.refresh();
     } catch {
       setErrorMsg(t.auth.errServer);
     } finally {

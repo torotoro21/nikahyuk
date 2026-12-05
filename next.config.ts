@@ -1,18 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  output: "export",
+  basePath: "/nikahyuk",
+  trailingSlash: true,
   images: {
     unoptimized: true,
   },
-  async rewrites() {
-    return {
-      fallback: [
-        {
-          source: "/uploads/:file*",
-          destination: "/api/upload?file=:file*",
-        },
-      ],
-    };
+  env: {
+    NEXT_PUBLIC_BASE_PATH: "/nikahyuk",
   },
 };
 

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { createId } from "@/lib/format";
+import { staticUploadImages } from "@/lib/staticStore";
 import type {
   BackgroundStyleChoice,
   BankAccount,
@@ -158,23 +159,14 @@ export function InvitationSettingsModule({
     if (!fileList || fileList.length === 0) return;
     setUploadingKind(kind);
     try {
-      const formData = new FormData();
-      formData.append("kind", kind);
-      if (kind === "prewedding") {
-        Array.from(fileList).forEach((f) => formData.append("files", f));
-      } else {
-        formData.append("file", fileList[0]);
-      }
-      const res = await fetch("/api/upload", {
-        method: "POST",
-        body: formData,
+      const nextDb = await staticUploadImages(kind, Array.from(fileList), {
+        id: "static",
+        name: wedding.groomName,
+        email: "",
+        coupleCode: wedding.coupleCode,
+        role: "USER",
       });
-      if (res.ok) {
-        const data = (await res.json()) as { db?: WeddingDatabase };
-        if (data.db) {
-          onDbReplaced(data.db);
-        }
-      }
+      onDbReplaced(nextDb);
     } finally {
       setUploadingKind(null);
       if (qrisInputRef.current) qrisInputRef.current.value = "";

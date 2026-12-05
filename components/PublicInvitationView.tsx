@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { formatWeddingDate } from "@/lib/format";
+import { staticClaimWishlist } from "@/lib/staticStore";
 import type {
   BodyFontChoice,
   GuestItem,
@@ -203,23 +204,12 @@ export function PublicInvitationView({
     if (!claimingItem) return;
     setClaimingBusy(true);
     try {
-      const res = await fetch("/api/wedding", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action: "claimWishlist",
-          payload: {
-            wishlistId: claimingItem.id,
-            claimedBy: claimerName.trim() || displayGuestName,
-            claimed: true,
-            coupleCode: db.wedding.coupleCode,
-          },
-        }),
-      });
-      if (res.ok) {
-        const data = (await res.json()) as { db: WeddingDatabase };
-        if (data.db) setDb(data.db);
-      }
+      const nextDb = staticClaimWishlist(
+        claimingItem.id,
+        claimerName.trim() || displayGuestName,
+        db.wedding.coupleCode
+      );
+      setDb(nextDb);
       setClaimingItem(null);
     } finally {
       setClaimingBusy(false);

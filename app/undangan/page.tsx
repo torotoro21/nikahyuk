@@ -1,19 +1,30 @@
-import { getDatabase } from "@/lib/db";
+"use client";
+
+import React, { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { getStaticDatabase } from "@/lib/staticStore";
+import type { WeddingDatabase } from "@/lib/types";
 import { PublicInvitationView } from "@/components/PublicInvitationView";
 
-export const dynamic = "force-dynamic";
+function UndanganContent() {
+  const params = useSearchParams();
+  const guestParamName = params.get("to") || "";
+  const guestParamId = params.get("id") || "";
+  const coupleCode = params.get("code") || undefined;
 
-export default async function UndanganPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ to?: string; id?: string; code?: string }>;
-}) {
-  const params = await searchParams;
-  const coupleCode = typeof params.code === "string" ? params.code : undefined;
-  const db = await getDatabase(coupleCode);
+  const [db, setDb] = useState<WeddingDatabase | null>(null);
 
-  const guestParamName = typeof params.to === "string" ? params.to : "";
-  const guestParamId = typeof params.id === "string" ? params.id : "";
+  useEffect(() => {
+    setDb(getStaticDatabase(coupleCode));
+  }, [coupleCode]);
+
+  if (!db) {
+    return (
+      <div className="min-h-[100dvh] flex items-center justify-center bg-[#F5F5F7] text-[#6E6E73] text-sm">
+        Loading Invitation...
+      </div>
+    );
+  }
 
   const matchedGuest =
     db.guests.find(
@@ -30,5 +41,19 @@ export default async function UndanganPage({
       guestParamId={guestParamId}
       matchedGuest={matchedGuest}
     />
+  );
+}
+
+export default function UndanganPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-[100dvh] flex items-center justify-center bg-[#F5F5F7] text-[#6E6E73] text-sm">
+          Loading Invitation...
+        </div>
+      }
+    >
+      <UndanganContent />
+    </Suspense>
   );
 }

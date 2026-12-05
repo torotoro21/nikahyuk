@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
+import { getStaticDatabase, staticMutate } from "@/lib/staticStore";
 import type {
   AdminModuleId,
   BudgetItem,
@@ -36,7 +36,6 @@ export function AdminApp({
   currentUser: SessionUser;
   initialModule?: AdminModuleId;
 }) {
-  const router = useRouter();
   const [db, setDb] = useState<WeddingDatabase>(initialDb);
   const resolvedInitial: AdminModuleId =
     currentUser.role === "SUPERADMIN"
@@ -73,12 +72,8 @@ export function AdminApp({
   );
 
   const refreshDb = useCallback(async () => {
-    const res = await fetch("/api/wedding", { cache: "no-store" });
-    if (res.ok) {
-      const nextDb = (await res.json()) as WeddingDatabase;
-      setDb(nextDb);
-    }
-  }, []);
+    setDb(getStaticDatabase(currentUser.coupleCode));
+  }, [currentUser.coupleCode]);
 
   const mutateApi = useCallback(
     async <T = unknown,>(
@@ -87,16 +82,7 @@ export function AdminApp({
     ): Promise<{ db?: WeddingDatabase } & T> => {
       setSavingState("saving");
       try {
-        const res = await fetch("/api/wedding", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action, payload }),
-        });
-        if (res.status === 401) {
-          router.push("/login");
-          return {} as { db?: WeddingDatabase } & T;
-        }
-        const data = await res.json();
+        const data = staticMutate(action, payload, currentUser);
         if (data.db) {
           setDb(data.db);
         }
@@ -104,13 +90,13 @@ export function AdminApp({
         window.setTimeout(() => {
           setSavingState((prev) => (prev === "saved" ? "idle" : prev));
         }, 1600);
-        return data;
+        return data as { db?: WeddingDatabase } & T;
       } catch (err) {
         setSavingState("idle");
         throw err;
       }
     },
-    [router]
+    [currentUser]
   );
 
   const handleUpdateWedding = useCallback(

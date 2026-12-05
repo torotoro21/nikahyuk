@@ -23,6 +23,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
+import { staticLogout } from "@/lib/staticStore";
 import type { AdminModuleId, SessionUser, WeddingInfo } from "@/lib/types";
 import {
   ColorModeToggle,
@@ -99,9 +100,8 @@ export function AdminShell({
   const handleLogout = async () => {
     setLoggingOut(true);
     try {
-      await fetch("/api/auth/logout", { method: "POST" });
+      staticLogout();
       router.push("/login");
-      router.refresh();
     } finally {
       setLoggingOut(false);
     }

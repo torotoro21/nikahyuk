@@ -1,26 +1,44 @@
-import { redirect } from "next/navigation";
-import { getSessionFromCookies } from "@/lib/auth";
-import { getDatabase, validateSessionUser } from "@/lib/db";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getStaticDatabase, getStaticSession } from "@/lib/staticStore";
+import type { SessionUser, WeddingDatabase } from "@/lib/types";
 import { AdminApp } from "@/components/AdminApp";
 
-export const dynamic = "force-dynamic";
+export default function UsersManagementPage() {
+  const router = useRouter();
+  const [ready, setReady] = useState<{
+    db: WeddingDatabase;
+    user: SessionUser;
+  } | null>(null);
 
-export default async function UsersManagementPage() {
-  const session = await getSessionFromCookies();
-  const verifiedUser = await validateSessionUser(session);
-  if (!verifiedUser) {
-    redirect("/login");
+  useEffect(() => {
+    const user = getStaticSession();
+    if (!user) {
+      router.replace("/login");
+      return;
+    }
+    if (user.role !== "SUPERADMIN") {
+      router.replace("/");
+      return;
+    }
+    const db = getStaticDatabase(user.coupleCode);
+    setReady({ db, user });
+  }, [router]);
+
+  if (!ready) {
+    return (
+      <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--canvas)] ink-secondary text-sm">
+        Loading...
+      </div>
+    );
   }
 
-  if (verifiedUser.role !== "SUPERADMIN") {
-    redirect("/");
-  }
-
-  const initialDb = await getDatabase(verifiedUser.coupleCode);
   return (
     <AdminApp
-      initialDb={initialDb}
-      currentUser={verifiedUser}
+      initialDb={ready.db}
+      currentUser={ready.user}
       initialModule="users"
     />
   );

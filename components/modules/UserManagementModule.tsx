@@ -15,6 +15,12 @@ import {
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
 import { formatShortDate } from "@/lib/format";
+import {
+  staticCreateUser,
+  staticDeleteUser,
+  staticListUsers,
+  staticUpdateUser,
+} from "@/lib/staticStore";
 import type { PublicUserRecord, SessionUser, UserRole } from "@/lib/types";
 import {
   GlassModal,
@@ -69,15 +75,9 @@ export function UserManagementModule({
   const loadUsers = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch("/api/users", { cache: "no-store" });
-      if (res.ok) {
-        const data = (await res.json()) as {
-          users: PublicUserRecord[];
-          workspaces: WorkspaceSummary[];
-        };
-        setUsers(data.users || []);
-        setWorkspaces(data.workspaces || []);
-      }
+      const data = staticListUsers();
+      setUsers(data.users || []);
+      setWorkspaces(data.workspaces || []);
     } finally {
       setLoading(false);
     }
@@ -158,37 +158,37 @@ export function UserManagementModule({
 
     try {
       const isEdit = Boolean(editingUser);
-      const res = await fetch("/api/users", {
-        method: isEdit ? "PATCH" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          isEdit
-            ? {
-                id: editingUser!.id,
-                name: form.name,
-                email: form.email,
-                role: form.role,
-                coupleCode: form.coupleCode,
-                newPassword: form.password || undefined,
-              }
-            : {
-                name: form.name,
-                email: form.email,
-                password: form.password,
-                role: form.role,
-                createNewWorkspace: form.workspaceMode === "new",
-                coupleCode:
-                  form.workspaceMode === "existing" ? form.coupleCode : "",
-              }
-        ),
-      });
+      const res = isEdit
+        ? staticUpdateUser(
+            {
+              id: editingUser!.id,
+              name: form.name,
+              email: form.email,
+              role: form.role,
+              coupleCode: form.coupleCode,
+              newPassword: form.password || undefined,
+            },
+            currentUser
+          )
+        : staticCreateUser(
+            {
+              name: form.name,
+              email: form.email,
+              password: form.password,
+              role: form.role,
+              createNewWorkspace: form.workspaceMode === "new",
+              coupleCode:
+                form.workspaceMode === "existing" ? form.coupleCode : "",
+            },
+            currentUser
+          );
 
-      const data = await res.json();
-      if (!res.ok) {
-        setFormError(translateApiError(data?.error));
+      if (res.error) {
+        setFormError(translateApiError(res.error));
         return;
       }
 
+      const data = staticListUsers();
       setUsers(data.users || []);
       setWorkspaces(data.workspaces || []);
       setModalOpen(false);
@@ -205,16 +205,12 @@ export function UserManagementModule({
       setFormError(t.userManagement.errSelfDelete);
       return;
     }
-    const res = await fetch("/api/users", {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: user.id }),
-    });
-    const data = await res.json();
-    if (!res.ok) {
-      window.alert(translateApiError(data?.error));
+    const res = staticDeleteUser(user.id, currentUser);
+    if (res.error) {
+      window.alert(translateApiError(res.error));
       return;
     }
+    const data = staticListUsers();
     setUsers(data.users || []);
     setWorkspaces(data.workspaces || []);
     await onMutated?.();

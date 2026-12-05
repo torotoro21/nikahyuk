@@ -1,18 +1,30 @@
-import { redirect } from "next/navigation";
-import { getSessionFromCookies } from "@/lib/auth";
-import { validateSessionUser } from "@/lib/db";
+"use client";
+
+import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { getStaticSession } from "@/lib/staticStore";
 import { LoginView } from "@/components/auth/LoginView";
 
-export const dynamic = "force-dynamic";
+export default function LoginPage() {
+  const router = useRouter();
+  const [checked, setChecked] = useState(false);
 
-export default async function LoginPage() {
-  const session = await getSessionFromCookies();
-  const existing = await validateSessionUser(session);
-  if (existing) {
-    if (existing.role === "SUPERADMIN") {
-      redirect("/users");
+  useEffect(() => {
+    const existing = getStaticSession();
+    if (existing) {
+      router.replace(existing.role === "SUPERADMIN" ? "/users" : "/");
+      return;
     }
-    redirect("/");
+    setChecked(true);
+  }, [router]);
+
+  if (!checked) {
+    return (
+      <div className="min-h-[100dvh] flex items-center justify-center bg-[var(--canvas)] ink-secondary text-sm">
+        Loading...
+      </div>
+    );
   }
+
   return <LoginView />;
 }
