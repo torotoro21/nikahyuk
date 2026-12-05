@@ -1285,6 +1285,47 @@ function generateUniqueCoupleCode(db: WeddingDatabase): string {
   return `NK-${Date.now().toString(36).toUpperCase().slice(-6)}`;
 }
 
+export async function findUserByEmail(
+  email: string
+): Promise<UserAccount | null> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized) return null;
+  const db = await readDbUnsafe();
+  return (
+    db.users.find((u) => u.email.toLowerCase() === normalized) ?? null
+  );
+}
+
+export async function findUserAccountById(
+  id: string
+): Promise<UserAccount | null> {
+  if (!id) return null;
+  const db = await readDbUnsafe();
+  return db.users.find((u) => u.id === id) ?? null;
+}
+
+export async function resetUserPassword(
+  userId: string,
+  newPassword: string
+): Promise<boolean> {
+  const { result } = await mutateDatabase((db) => {
+    const user = db.users.find((u) => u.id === userId);
+    if (!user) return false;
+    const creds = hashPassword(newPassword);
+    user.passwordHash = creds.passwordHash;
+    user.salt = creds.salt;
+    appendLogInternal(db, {
+      actorName: user.name,
+      coupleCode: user.coupleCode,
+      module: "auth",
+      action: "UPDATE",
+      summary: `${user.name} mengatur ulang kata sandi akun`,
+    });
+    return true;
+  });
+  return result;
+}
+
 export async function authenticateUser(
   email: string,
   password: string

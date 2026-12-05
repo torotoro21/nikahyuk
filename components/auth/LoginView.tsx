@@ -17,6 +17,7 @@ import {
 import { useLanguage } from "@/lib/i18n";
 import {
   ColorModeToggle,
+  GlassModal,
   IOS_SPRING,
   LanguageToggle,
   WeddingRingsIcon,
@@ -25,7 +26,7 @@ import {
 type AuthMode = "login" | "register" | "join" | "usher";
 
 export function LoginView() {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const router = useRouter();
   const [mode, setMode] = useState<AuthMode>("login");
   const [name, setName] = useState("");
@@ -34,6 +35,11 @@ export function LoginView() {
   const [coupleCode, setCoupleCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState("");
+  const [forgotBusy, setForgotBusy] = useState(false);
+  const [forgotSent, setForgotSent] = useState(false);
+  const [forgotError, setForgotError] = useState<string | null>(null);
 
   const tabs: { id: AuthMode; label: string }[] = [
     { id: "login", label: t.auth.tabLogin },
@@ -244,9 +250,27 @@ export function LoginView() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium ink-secondary mb-1.5">
-                      {t.auth.password}
-                    </label>
+                    <div className="flex items-center justify-between gap-2 mb-1.5">
+                      <label className="block text-xs font-medium ink-secondary">
+                        {t.auth.password}
+                      </label>
+                      {mode === "login" && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setForgotEmail(email.includes("@") ? email : "");
+                            setForgotSent(false);
+                            setForgotError(null);
+                            setForgotOpen(true);
+                          }}
+                          className="text-xs font-medium text-[#B5945B] hover:underline cursor-pointer"
+                        >
+                          {locale === "id"
+                            ? "Lupa kata sandi?"
+                            : "Forgot password?"}
+                        </button>
+                      )}
+                    </div>
                     <div className="relative">
                       <Lock
                         className="w-4 h-4 ink-secondary absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -384,6 +408,91 @@ export function LoginView() {
           <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
         </Link>
       </footer>
+
+      <GlassModal
+        open={forgotOpen}
+        onClose={() => setForgotOpen(false)}
+        title={
+          locale === "id" ? "Atur Ulang Kata Sandi" : "Reset Your Password"
+        }
+      >
+        {forgotSent ? (
+          <div className="space-y-4">
+            <div className="px-4 py-3 rounded-2xl pill-paid text-xs leading-relaxed">
+              {locale === "id"
+                ? "Jika email terdaftar, tautan atur ulang kata sandi telah dikirim (berlaku 30 menit)."
+                : "If that email is registered, a password reset link has been sent (valid for 30 minutes)."}
+            </div>
+            <button
+              type="button"
+              onClick={() => setForgotOpen(false)}
+              className="w-full min-h-[44px] rounded-2xl btn-primary text-sm font-semibold cursor-pointer"
+            >
+              {locale === "id" ? "Kembali ke Masuk" : "Back to Sign In"}
+            </button>
+          </div>
+        ) : (
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setForgotError(null);
+              setForgotBusy(true);
+              try {
+                const res = await fetch("/api/auth/forgot-password", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ email: forgotEmail }),
+                });
+                if (!res.ok) {
+                  setForgotError(t.auth.errServer);
+                  return;
+                }
+                setForgotSent(true);
+              } catch {
+                setForgotError(t.auth.errServer);
+              } finally {
+                setForgotBusy(false);
+              }
+            }}
+            className="space-y-4"
+          >
+            <p className="text-xs ink-secondary leading-relaxed">
+              {locale === "id"
+                ? "Masukkan email akun Anda. Kami akan mengirimkan tautan untuk membuat kata sandi baru."
+                : "Enter your account email and we will send you a link to set a new password."}
+            </p>
+            {forgotError && (
+              <div className="px-3.5 py-2.5 rounded-xl pill-unpaid text-xs font-medium">
+                {forgotError}
+              </div>
+            )}
+            <div>
+              <label className="block text-xs font-medium ink-secondary mb-1.5">
+                {t.auth.email}
+              </label>
+              <input
+                type="email"
+                required
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="raka@nikahyuk.id"
+                className="ios-input"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={forgotBusy}
+              className="w-full min-h-[46px] rounded-2xl btn-primary text-sm font-semibold cursor-pointer disabled:opacity-60"
+            >
+              {forgotBusy
+                ? t.auth.submitting
+                : locale === "id"
+                ? "Kirim Tautan Reset"
+                : "Send Reset Link"}
+            </button>
+          </form>
+        )}
+      </GlassModal>
     </div>
   );
 }

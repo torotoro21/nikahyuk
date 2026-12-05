@@ -131,3 +131,80 @@ export async function getSessionFromCookies(): Promise<SessionUser | null> {
   const raw = store.get(SESSION_COOKIE_NAME)?.value;
   return verifySessionToken(raw);
 }
+
+const RESET_TTL_MS = 1000 * 60 * 30; // 30 minutes
+
+interface ResetTokenPayload {
+  uid: string;
+  email: string;
+  exp: number;
+}
+
+function signResetPart(payloadB64: string, currentPasswordHash: string): string {
+  return crypto
+    .createHmac("sha256", `${getAuthSecret()}:reset:${currentPasswordHash}`)
+    .update(payloadB64)
+    .digest("base64url");
+}
+
+export function createPasswordResetToken(user: {
+  id: string;
+  email: string;
+  passwordHash: string;
+}): string {
+  const payload: ResetTokenPayload = {
+    uid: user.id,
+    email: user.email,
+    exp: Date.now() + RESET_TTL_MS,
+  };
+  const payloadB64 = Buffer.from(JSON.stringify(payload), "utf-8").toString(
+    "base64url"
+  );
+  const sig = signResetPart(payloadB64, user.passwordHash);
+  return `${payloadB64}.${sig}`;
+}
+
+export function decodePasswordResetUserId(token: string): string | null {
+  if (!token || !token.includes(".")) return null;
+  const [payloadB64] = token.split(".");
+  if (!payloadB64) return null;
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payloadB64, "base64url").toString("utf-8")
+    ) as Partial<ResetTokenPayload>;
+    return typeof parsed.uid === "string" && parsed.uid ? parsed.uid : null;
+  } catch {
+    return null;
+  }
+}
+
+export function verifyPasswordResetToken(
+  token: string,
+  user: { id: string; email: string; passwordHash: string }
+): boolean {
+  if (!token || !token.includes(".")) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  const [payloadB64, sig] = parts;
+  if (!payloadB64 || !sig) return false;
+
+  const expectedSig = signResetPart(payloadB64, user.passwordHash);
+  const sigBuf = Buffer.from(sig);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (
+    sigBuf.length !== expectedBuf.length ||
+    !crypto.timingSafeEqual(sigBuf, expectedBuf)
+  ) {
+    return false;
+  }
+
+  try {
+    const parsed = JSON.parse(
+      Buffer.from(payloadB64, "base64url").toString("utf-8")
+    ) as Partial<ResetTokenPayload>;
+    if (!parsed.exp || Date.now() > parsed.exp) return false;
+    return parsed.uid === user.id && parsed.email === user.email;
+  } catch {
+    return false;
+  }
+}
