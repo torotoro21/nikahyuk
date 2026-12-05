@@ -70,6 +70,9 @@ DATA_FILE_PATH=./data/wedding.json
 UPLOAD_DIR=./public/uploads
 AUTH_SECRET=nikahyuk-local-hmac-session-secret-2027
 
+# Optional: Normalized PostgreSQL (local, Docker, Supabase, Neon, Railway)
+# DATABASE_URL=postgresql://postgres:postgres@localhost:5432/nikahyuk
+
 # Optional: Production Cloud Persistence (Supabase Postgres + Storage)
 # SUPABASE_URL=https://your-project.supabase.co
 # SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
@@ -78,9 +81,12 @@ AUTH_SECRET=nikahyuk-local-hmac-session-secret-2027
 
 ---
 
-## 5. Production Deployment (Docker & Supabase)
+## 5. Production Deployment (Docker, PostgreSQL & Supabase)
 
-### Option A: Docker (VPS / Railway / Coolify / Fly.io / Render)
+### Option A: Normalized PostgreSQL (`DATABASE_URL`)
+Set `DATABASE_URL` in `.env.local` (or your host's environment variables). On first startup, `lib/postgres.ts` automatically creates all normalized relational tables (`workspaces`, `users`, `prewedding_photos`, `budgets`, `vendors`, `rundowns`, `guests`, `seserahan`, `kua_checklist`, `wishlist`, `activity_logs` — see [postgres/schema.sql](./postgres/schema.sql)) and seeds the initial demo workspace.
+
+### Option B: Docker (VPS / Railway / Coolify / Fly.io / Render)
 ```bash
 docker compose up -d --build
 ```

@@ -3,6 +3,11 @@ import fs from "fs/promises";
 import path from "path";
 import { hashPassword, verifyPassword } from "./auth";
 import {
+  isPostgresConfigured,
+  pgReadDatabase,
+  pgWriteDatabase,
+} from "./postgres";
+import {
   isSupabaseConfigured,
   supabaseReadState,
   supabaseWriteState,
@@ -671,6 +676,10 @@ async function ensureSeededFile(): Promise<string> {
 }
 
 async function writeDbUnsafe(data: WeddingDatabase): Promise<void> {
+  if (isPostgresConfigured()) {
+    await pgWriteDatabase(data);
+    return;
+  }
   if (isSupabaseConfigured()) {
     await supabaseWriteState(data);
     return;
@@ -687,6 +696,14 @@ async function writeDbUnsafe(data: WeddingDatabase): Promise<void> {
 }
 
 async function readDbUnsafe(): Promise<WeddingDatabase> {
+  if (isPostgresConfigured()) {
+    const parsed = await pgReadDatabase(structuredClone(DEFAULT_SEED_DATA));
+    const { normalized, migrated } = normalizeDatabase(parsed);
+    if (migrated) {
+      await pgWriteDatabase(normalized);
+    }
+    return normalized;
+  }
   if (isSupabaseConfigured()) {
     const remote = await supabaseReadState<Partial<WeddingDatabase>>();
     if (!remote) {
