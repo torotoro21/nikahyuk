@@ -392,7 +392,7 @@ export function DashboardModule({
                   </div>
                   <div className="text-right shrink-0">
                     <BudgetStatusPill status={item.status} />
-                    <p className="text-sm font-semibold ink-primary mt-1.5 tabular-nums">
+                    <p className="text-sm font-semibold ink-primary mt-1.5 tabular-nums whitespace-nowrap">
                       {formatIDR(remaining)}
                     </p>
                   </div>
