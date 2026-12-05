@@ -2,7 +2,7 @@ import type { Locale } from "./types";
 
 export function formatIDR(amount: number): string {
   const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
-  return "Rp " + new Intl.NumberFormat("id-ID").format(safe);
+  return "Rp\u00A0" + new Intl.NumberFormat("id-ID").format(safe);
 }
 
 export function formatWeddingDate(dateStr: string, locale: Locale): string {

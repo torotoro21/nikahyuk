@@ -279,15 +279,20 @@ export function BudgetModule({
           })}
         </div>
 
-        <div className="text-xs ink-secondary tabular-nums">
-          {t.dashboard.totalBudget}:{" "}
-          <strong className="ink-primary">
-            {formatIDR(totals.totalCost)}
-          </strong>{" "}
-          · {t.dashboard.remaining}:{" "}
-          <strong className="text-[#B25E00]">
-            {formatIDR(totals.remaining)}
-          </strong>
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs ink-secondary tabular-nums">
+          <span>
+            {t.dashboard.totalBudget}:{" "}
+            <strong className="ink-primary whitespace-nowrap">
+              {formatIDR(totals.totalCost)}
+            </strong>
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {t.dashboard.remaining}:{" "}
+            <strong className="text-[#B25E00] whitespace-nowrap">
+              {formatIDR(totals.remaining)}
+            </strong>
+          </span>
         </div>
       </StaggerItem>
 
@@ -322,33 +327,33 @@ export function BudgetModule({
                   </p>
                 </div>
 
-                <div className="grid grid-cols-3 sm:flex sm:items-center gap-3 sm:gap-6 border-t lg:border-t-0 border-black/5 pt-3 lg:pt-0">
-                  <div>
-                    <p className="text-[11px] ink-secondary">
+                <div className="space-y-2 sm:space-y-0 sm:flex sm:items-center sm:gap-6 border-t lg:border-t-0 border-black/5 dark:border-white/10 pt-3 lg:pt-0">
+                  <div className="flex items-center justify-between gap-3 sm:block">
+                    <p className="text-xs sm:text-[11px] ink-secondary">
                       {t.dashboard.totalBudget}
                     </p>
-                    <p className="text-sm font-semibold ink-primary tabular-nums">
+                    <p className="text-sm font-semibold ink-primary tabular-nums whitespace-nowrap">
                       {formatIDR(item.totalCost)}
                     </p>
                   </div>
-                  <div>
-                    <p className="text-[11px] ink-secondary">
+                  <div className="flex items-center justify-between gap-3 sm:block">
+                    <p className="text-xs sm:text-[11px] ink-secondary">
                       {t.dashboard.paidDp}
                     </p>
-                    <p className="text-sm font-semibold text-[#1E7E34] tabular-nums">
+                    <p className="text-sm font-semibold text-[#1E7E34] tabular-nums whitespace-nowrap">
                       {formatIDR(item.dpPaid)}
                     </p>
                   </div>
-                  <div>
-                    <p className="text-[11px] ink-secondary">
+                  <div className="flex items-center justify-between gap-3 sm:block">
+                    <p className="text-xs sm:text-[11px] ink-secondary">
                       {t.dashboard.remaining}
                     </p>
-                    <p className="text-sm font-semibold text-[#B25E00] tabular-nums">
+                    <p className="text-sm font-semibold text-[#B25E00] tabular-nums whitespace-nowrap">
                       {formatIDR(remaining)}
                     </p>
                   </div>
 
-                  <div className="col-span-3 sm:col-span-1 flex items-center justify-end gap-1.5">
+                  <div className="flex items-center justify-end gap-1.5 pt-1 sm:pt-0">
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.94 }}
