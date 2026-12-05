@@ -30,7 +30,7 @@ All couple accounts are auto-seeded in `data/wedding.json` (quick-fill buttons o
 
 | Role | Name | Email / Username | Password | Couple Code | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`SUPERADMIN`** | Superadmin | `admin` *(manual input)* | `123456` | `NK-8X2P99` | Sees **only** User Management (`/users`) |
+| **`SUPERADMIN`** | Superadmin | `admin` *(manual input)* | *(private / not listed)* | `NK-8X2P99` | Sees **only** User Management (`/users`) |
 | **`USER`** (Groom) | Raka Pratama | `raka@nikahyuk.id` | `password123` | `NK-8X2P99` | Shared couple planner workspace |
 | **`USER`** (Bride) | Dina Kusuma | `dina@nikahyuk.id` | `password123` | `NK-8X2P99` | Shared couple planner workspace |
 | **`PAGAR_AYU`** (Usher) | Pagar Ayu / Bagus | *(no username)* | *(no password)* | `NK-8X2P99` | Logs in via **Couple Code only** for QR Scan & Guest Check-in |
