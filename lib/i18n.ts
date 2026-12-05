@@ -965,7 +965,7 @@ interface LanguageContextValue {
 
 const defaultEnvLocale = (): Locale => {
   const envVal = process.env.NEXT_PUBLIC_DEFAULT_LOCALE;
-  return envVal === "en" ? "en" : "id";
+  return envVal === "id" ? "id" : "en";
 };
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
