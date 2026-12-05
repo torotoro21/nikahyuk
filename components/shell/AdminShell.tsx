@@ -18,12 +18,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   QrCode,
+  RotateCcw,
   ShieldCheck,
   Users,
   Wallet,
 } from "lucide-react";
 import { useLanguage } from "@/lib/i18n";
-import { staticLogout } from "@/lib/staticStore";
+import { staticLogout, staticResetDemo } from "@/lib/staticStore";
 import type { AdminModuleId, SessionUser, WeddingInfo } from "@/lib/types";
 import {
   ColorModeToggle,
@@ -70,7 +71,7 @@ export function AdminShell({
   savingState?: "idle" | "saving" | "saved";
   children: React.ReactNode;
 }) {
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
@@ -105,6 +106,11 @@ export function AdminShell({
     } finally {
       setLoggingOut(false);
     }
+  };
+
+  const handleResetDemo = () => {
+    staticResetDemo();
+    window.location.reload();
   };
 
   const isSuperadmin = currentUser.role === "SUPERADMIN";
@@ -316,6 +322,22 @@ export function AdminShell({
               />
             </Link>
           )}
+
+          <button
+            type="button"
+            onClick={handleResetDemo}
+            title={locale === "id" ? "Reset Data Demo" : "Reset Demo Data"}
+            className={`w-full min-h-[38px] flex items-center gap-2 px-3.5 py-2 rounded-2xl glass-inset text-xs font-medium ink-secondary hover:ink-primary transition-colors cursor-pointer ${
+              collapsed ? "justify-center" : "justify-between"
+            }`}
+          >
+            {!collapsed && (
+              <span className="truncate">
+                {locale === "id" ? "Reset Demo" : "Reset Demo"}
+              </span>
+            )}
+            <RotateCcw className="w-3.5 h-3.5 shrink-0" strokeWidth={1.5} />
+          </button>
         </div>
       </aside>
 
@@ -369,10 +391,16 @@ export function AdminShell({
         </header>
 
         {/* Independent Vertical Scroll Area */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 pt-6 pb-32 md:pb-12">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden px-4 sm:px-6 lg:px-8 pt-6 pb-36 md:pb-12">
           <div className="max-w-6xl mx-auto">{children}</div>
         </main>
       </div>
+
+      {/* Subtle bottom fade behind the mobile floating dock */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none md:hidden fixed bottom-0 inset-x-0 h-24 bg-gradient-to-t from-[var(--bg-canvas)] via-[var(--bg-canvas)]/75 to-transparent z-30"
+      />
 
       {/* Mobile Floating Frosted-Glass Bottom Dock (< 768px) */}
       <nav
@@ -545,6 +573,15 @@ export function AdminShell({
             <span>{t.previewInvitation} (/undangan)</span>
             <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
           </Link>
+
+          <button
+            type="button"
+            onClick={handleResetDemo}
+            className="w-full min-h-[48px] px-4 py-3 rounded-2xl glass-inset font-medium text-sm ink-primary flex items-center justify-between cursor-pointer"
+          >
+            <span>{locale === "id" ? "Reset Data Demo" : "Reset Demo Data"}</span>
+            <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+          </button>
 
           <button
             type="button"

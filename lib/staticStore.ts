@@ -780,6 +780,28 @@ export function staticLogout(): void {
   saveStaticSession(null);
 }
 
+export function staticResetDemo(): void {
+  const seed = buildSeedDatabase();
+  writeRawDb(seed);
+  const current = getStaticSession();
+  const stillValid = current
+    ? seed.users.find((u) => u.id === current.id)
+    : undefined;
+  const nextUser =
+    stillValid ??
+    seed.users.find((u) => u.id === "usr_raka") ??
+    seed.users[0];
+  if (nextUser) {
+    saveStaticSession({
+      id: nextUser.id,
+      name: nextUser.name,
+      email: nextUser.email,
+      coupleCode: nextUser.coupleCode,
+      role: nextUser.role,
+    });
+  }
+}
+
 export function staticMutate(
   action: string,
   payload: unknown,
