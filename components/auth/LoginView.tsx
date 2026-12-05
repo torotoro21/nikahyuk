@@ -18,7 +18,6 @@ import { useLanguage } from "@/lib/i18n";
 import {
   staticJoin,
   staticLogin,
-  staticRegister,
   staticUsherLogin,
 } from "@/lib/staticStore";
 import {
@@ -28,7 +27,7 @@ import {
   WeddingRingsIcon,
 } from "@/components/ui/GlassPrimitives";
 
-type AuthMode = "login" | "register" | "join" | "usher";
+type AuthMode = "login" | "join" | "usher";
 
 export function LoginView() {
   const { t } = useLanguage();
@@ -43,7 +42,6 @@ export function LoginView() {
 
   const tabs: { id: AuthMode; label: string }[] = [
     { id: "login", label: t.auth.tabLogin },
-    { id: "register", label: t.auth.tabRegister },
     { id: "join", label: t.auth.tabJoin },
     { id: "usher", label: t.auth.tabUsher },
   ];
@@ -73,8 +71,6 @@ export function LoginView() {
       const result =
         mode === "login"
           ? staticLogin(email, password)
-          : mode === "register"
-          ? staticRegister({ name, email, password })
           : mode === "join"
           ? staticJoin({ name, email, password, coupleCode })
           : staticUsherLogin(coupleCode);
@@ -147,8 +143,8 @@ export function LoginView() {
             </p>
           </div>
 
-          {/* 4-Tab Mode Switcher with Single-Line Even Labels */}
-          <div className="grid grid-cols-4 gap-1 p-1 rounded-2xl glass-inset mb-6">
+          {/* 3-Tab Mode Switcher with Single-Line Even Labels */}
+          <div className="grid grid-cols-3 gap-1 p-1 rounded-2xl glass-inset mb-6">
             {tabs.map((tab) => {
               const active = mode === tab.id;
               return (
@@ -187,7 +183,7 @@ export function LoginView() {
             className="min-h-[344px] flex flex-col justify-between gap-4"
           >
             <div className="space-y-4">
-              {(mode === "register" || mode === "join") && (
+              {mode === "join" && (
                 <div>
                   <label className="block text-xs font-medium ink-secondary mb-1.5">
                     {t.auth.fullName}
@@ -308,8 +304,6 @@ export function LoginView() {
                   ? t.auth.submitting
                   : mode === "login"
                   ? t.auth.loginBtn
-                  : mode === "register"
-                  ? t.auth.registerBtn
                   : mode === "join"
                   ? t.auth.joinBtn
                   : t.auth.usherBtn}
