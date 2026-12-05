@@ -30,7 +30,7 @@ All couple accounts are auto-seeded in `data/wedding.json` (quick-fill buttons o
 
 | Role | Name | Email / Username | Password | Couple Code | Notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`SUPERADMIN`** | Superadmin | `admin` *(manual input)* | `123456` | `NK-8X2P99` | Sees **only** User Management (`/users`) |
+| **`SUPERADMIN`** | Superadmin | `admin` *(manual input)* | *(private / not listed)* | `NK-8X2P99` | Sees **only** User Management (`/users`) |
 | **`USER`** (Groom) | Raka Pratama | `raka@nikahyuk.id` | `password123` | `NK-8X2P99` | Shared couple planner workspace |
 | **`USER`** (Bride) | Dina Kusuma | `dina@nikahyuk.id` | `password123` | `NK-8X2P99` | Shared couple planner workspace |
 | **`PAGAR_AYU`** (Usher) | Pagar Ayu / Bagus | *(no username)* | *(no password)* | `NK-8X2P99` | Logs in via **Couple Code only** for QR Scan & Guest Check-in |
@@ -65,11 +65,32 @@ All couple accounts are auto-seeded in `data/wedding.json` (quick-fill buttons o
 
 ```env
 NEXT_PUBLIC_APP_URL=http://localhost:3000
-NEXT_PUBLIC_DEFAULT_LOCALE=id
+NEXT_PUBLIC_DEFAULT_LOCALE=en
 DATA_FILE_PATH=./data/wedding.json
 UPLOAD_DIR=./public/uploads
 AUTH_SECRET=nikahyuk-local-hmac-session-secret-2027
+
+# Optional: Production Cloud Persistence (Supabase Postgres + Storage)
+# SUPABASE_URL=https://your-project.supabase.co
+# SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+# SUPABASE_STORAGE_BUCKET=nikahyuk-uploads
 ```
+
+---
+
+## 5. Production Deployment (Docker & Supabase)
+
+### Option A: Docker (VPS / Railway / Coolify / Fly.io / Render)
+```bash
+docker compose up -d --build
+```
+- Uses Next.js `output: "standalone"` ([Dockerfile](./Dockerfile) & [docker-compose.yml](./docker-compose.yml)).
+- Persists `./data` and `./public/uploads` via Docker volumes when running without Supabase.
+
+### Option B: Supabase Postgres + Storage
+1. Run [supabase/schema.sql](./supabase/schema.sql) once in your Supabase **SQL Editor**.
+2. Set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` in your environment variables.
+3. Leave them unset for local JSON (`./data/wedding.json`) + local upload storage.
 
 ---
 
