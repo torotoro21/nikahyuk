@@ -23,8 +23,10 @@ const themeInitScript = `
 (function() {
   try {
     var mode = localStorage.getItem('nikahyuk_color_mode');
-    if (mode === 'dark') {
+    if (mode !== 'light') {
       document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
     }
   } catch (e) {}
 })();
@@ -36,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" suppressHydrationWarning>
+    <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

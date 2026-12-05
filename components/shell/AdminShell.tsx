@@ -154,7 +154,7 @@ export function AdminShell({
               <WeddingRingsIcon className="w-6 h-6" />
             </div>
             {!collapsed && (
-              <div className="min-w-0">
+              <div className="hidden md:block min-w-0">
                 <p className="text-base font-semibold ink-primary truncate tracking-tight">
                   {t.appName}
                 </p>
@@ -262,7 +262,7 @@ export function AdminShell({
                 {currentUser.name.charAt(0).toUpperCase()}
               </div>
               {!collapsed && (
-                <div className="min-w-0">
+                <div className="hidden md:block min-w-0">
                   <div className="flex items-center gap-1.5">
                     <p className="text-xs font-semibold ink-primary truncate">
                       {currentUser.name}
@@ -328,7 +328,7 @@ export function AdminShell({
               <div className="md:hidden w-9 h-9 rounded-xl bg-[#1D1D1F] dark:bg-white/12 text-white flex items-center justify-center shrink-0">
                 <WeddingRingsIcon className="w-5 h-5" />
               </div>
-              <div className="min-w-0">
+              <div className="hidden md:block min-w-0">
                 <div className="flex items-center gap-2">
                   <h1 className="text-base sm:text-lg font-semibold ink-primary truncate tracking-tight">
                     {t.nav[activeModule]}
@@ -366,11 +366,12 @@ export function AdminShell({
                 <Link
                   href={previewHref}
                   target="_blank"
-                  className="md:hidden min-w-[44px] min-h-[40px] px-3 inline-flex items-center justify-center gap-1.5 rounded-full btn-primary text-xs font-medium"
+                  aria-label={t.previewInvitation}
+                  title={t.previewInvitation}
+                  className="md:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full glass-inset ink-primary"
                 >
-                  <span>/undangan</span>
                   <ExternalLink
-                    className="w-3.5 h-3.5 text-[#B5945B]"
+                    className="w-4 h-4 text-[#B5945B]"
                     strokeWidth={1.5}
                   />
                 </Link>

@@ -21,15 +21,14 @@ interface ColorModeContextValue {
 const ColorModeContext = createContext<ColorModeContextValue | null>(null);
 
 export function ColorModeProvider({ children }: { children: React.ReactNode }) {
-  const [colorMode, setColorModeState] = useState<ColorMode>("light");
+  const [colorMode, setColorModeState] = useState<ColorMode>("dark");
 
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(COLOR_MODE_KEY);
-      if (stored === "dark" || stored === "light") {
-        setColorModeState(stored);
-        document.documentElement.classList.toggle("dark", stored === "dark");
-      }
+      const initial: ColorMode = stored === "light" ? "light" : "dark";
+      setColorModeState(initial);
+      document.documentElement.classList.toggle("dark", initial === "dark");
     } catch {
       // ignore storage errors
     }
