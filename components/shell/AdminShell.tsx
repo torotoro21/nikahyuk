@@ -362,21 +362,6 @@ export function AdminShell({
                 )}
               </AnimatePresence>
 
-              {!isSuperadmin && !isUsher && (
-                <Link
-                  href={previewHref}
-                  target="_blank"
-                  aria-label={t.previewInvitation}
-                  title={t.previewInvitation}
-                  className="md:hidden min-w-[40px] min-h-[40px] inline-flex items-center justify-center rounded-full glass-inset ink-primary"
-                >
-                  <ExternalLink
-                    className="w-4 h-4 text-[#B5945B]"
-                    strokeWidth={1.5}
-                  />
-                </Link>
-              )}
-
               <ColorModeToggle />
               <LanguageToggle scope="admin-header" />
             </div>
